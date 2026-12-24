@@ -42,6 +42,59 @@
   <h1>Vương Quốc Sắc Màu: Hồi Sinh Thế Giới</h1>
   <p class="tagline">Xếp những sắc màu kỳ diệu. Hồi sinh sáu vùng đất.</p>
   <a class="badge" href="https://apps.apple.com/app/id6846645442">Tải miễn phí trên App Store</a>
+  <div id="play" hidden>
+    <h2>Bạn giải được trong 4 lượt?</h2>
+    <p>Chạm một ống rồi chọn ống trống hoặc có cùng màu trên cùng. Gom mỗi màu vào một ống.</p>
+    <div id="tubes"></div>
+    <p id="score" role="status"></p>
+    <a class="badge" id="continue" hidden href="https://apps.apple.com/app/id6846645442">Chơi thêm trên iPhone hoặc iPad</a>
+    <div><button id="again" type="button">Chơi lại</button>
+    <button id="invite" type="button">Đố bạn bè</button></div>
+    <input id="shareUrl" readonly hidden aria-label="Link">
+  </div>
+  <script>
+  (function(){
+    const el=id=>document.getElementById(id), vi='vi'==='vi';
+    const names=vi?['đỏ','xanh','vàng']:['red','blue','yellow'];
+    const labels=vi?['Ống ','trống','Lượt đi','Đã giải','Chọn ống khác hoặc chơi lại','Đã sao chép liên kết']:['Tube ','empty','Moves','Solved','Choose another tube or restart','Link copied'];
+    const cells=[0,1,2,3].map(i=>{
+      const b=document.createElement('button');
+      b.type='button'; b.onclick=()=>move(i); el('tubes').append(b); return b;
+    });
+    let tubes,selected,count,won;
+    function draw(note){
+      won=tubes.every(t=>!t.length||(t.length===3&&t.every(c=>c===t[0])));
+      cells.forEach((b,i)=>{
+        b.disabled=won;
+        b.setAttribute('aria-pressed',String(selected===i));
+        b.setAttribute('aria-label',labels[0]+(i+1)+', '+(tubes[i].slice().reverse().map(c=>names[c]).join(', ')||labels[1]));
+        b.replaceChildren();
+        for(const c of tubes[i]){
+          const chip=document.createElement('span');chip.className='tone'+c;chip.textContent=['♥','◆','★'][c];b.append(chip);
+        }
+      });
+      el('score').textContent=(won?labels[3]+'! · ':'')+labels[2]+' '+count+(note?' · '+note:'');
+      el('continue').hidden=!won;
+    }
+    function move(i){
+      if(won)return;
+      const t=tubes[i],a=tubes[selected];
+      if(!a||selected===i){selected=a||!t.length?-1:i;draw();return}
+      if(t.length===3||(t.length&&t[t.length-1]!==a[a.length-1])){selected=-1;draw(labels[4]);return}
+      t.push(a.pop());selected=-1;count++;draw();
+    }
+    function reset(){tubes=[[0,0,1],[1,1,2],[2,2,0],[]];selected=-1;count=0;draw()}
+    el('again').onclick=reset;
+    el('invite').onclick=async()=>{
+      const url=location.origin+location.pathname+'#play';
+      try{
+        if(navigator.share){await navigator.share({title:'Color Kingdom',text:el('play').querySelector('h2').textContent,url});return}
+        await navigator.clipboard.writeText(url);draw(labels[5]);
+      }catch(err){if(err.name!=='AbortError'){const f=el('shareUrl');f.value=url;f.hidden=false;f.select()}}
+    };
+    reset();el('play').hidden=false;
+  })();
+  </script>
   <p class="lead">Thế giới Prismara đã mất đi sắc màu. Chạm vào một chiếc bình, rót màu và làm đầy mỗi bình bằng một màu duy nhất. Mỗi câu đố hoàn thành mang lại Năng Lượng Sắc Màu để xây lại công trình và ngắm vùng đất bừng sáng trở lại.</p>
 </section>
 <section aria-labelledby="f-h"><h2 id="f-h" class="sr">Tính năng</h2>
