@@ -42,6 +42,59 @@
   <h1>Color Kingdom: Restore the World</h1>
   <p class="tagline">Sort magical colors. Heal six fading lands.</p>
   <a class="badge" href="https://apps.apple.com/app/id6846645442">Download on the App Store</a>
+  <div id="play" hidden>
+    <h2>Can you solve it in 4 moves?</h2>
+    <p>Tap a tube, then an empty tube or one with the same top color. Group each color in its own tube.</p>
+    <div id="tubes"></div>
+    <p id="score" role="status"></p>
+    <a class="badge" id="continue" hidden href="https://apps.apple.com/app/id6846645442">Play more on iPhone or iPad</a>
+    <div><button id="again" type="button">Restart</button>
+    <button id="invite" type="button">Challenge a friend</button></div>
+    <input id="shareUrl" readonly hidden aria-label="Link">
+  </div>
+  <script>
+  (function(){
+    const el=id=>document.getElementById(id), vi='en'==='vi';
+    const names=vi?['đỏ','xanh','vàng']:['red','blue','yellow'];
+    const labels=vi?['Ống ','trống','Lượt đi','Đã giải','Chọn ống khác hoặc chơi lại','Đã sao chép liên kết']:['Tube ','empty','Moves','Solved','Choose another tube or restart','Link copied'];
+    const cells=[0,1,2,3].map(i=>{
+      const b=document.createElement('button');
+      b.type='button'; b.onclick=()=>move(i); el('tubes').append(b); return b;
+    });
+    let tubes,selected,count,won;
+    function draw(note){
+      won=tubes.every(t=>!t.length||(t.length===3&&t.every(c=>c===t[0])));
+      cells.forEach((b,i)=>{
+        b.disabled=won;
+        b.setAttribute('aria-pressed',String(selected===i));
+        b.setAttribute('aria-label',labels[0]+(i+1)+', '+(tubes[i].slice().reverse().map(c=>names[c]).join(', ')||labels[1]));
+        b.replaceChildren();
+        for(const c of tubes[i]){
+          const chip=document.createElement('span');chip.className='tone'+c;chip.textContent=['♥','◆','★'][c];b.append(chip);
+        }
+      });
+      el('score').textContent=(won?labels[3]+'! · ':'')+labels[2]+' '+count+(note?' · '+note:'');
+      el('continue').hidden=!won;
+    }
+    function move(i){
+      if(won)return;
+      const t=tubes[i],a=tubes[selected];
+      if(!a||selected===i){selected=a||!t.length?-1:i;draw();return}
+      if(t.length===3||(t.length&&t[t.length-1]!==a[a.length-1])){selected=-1;draw(labels[4]);return}
+      t.push(a.pop());selected=-1;count++;draw();
+    }
+    function reset(){tubes=[[0,0,1],[1,1,2],[2,2,0],[]];selected=-1;count=0;draw()}
+    el('again').onclick=reset;
+    el('invite').onclick=async()=>{
+      const url=location.origin+location.pathname+'#play';
+      try{
+        if(navigator.share){await navigator.share({title:'Color Kingdom',text:el('play').querySelector('h2').textContent,url});return}
+        await navigator.clipboard.writeText(url);draw(labels[5]);
+      }catch(err){if(err.name!=='AbortError'){const f=el('shareUrl');f.value=url;f.hidden=false;f.select()}}
+    };
+    reset();el('play').hidden=false;
+  })();
+  </script>
   <p class="lead">The world of Prismara has lost its colors. Tap a vessel, pour the color and fill every vessel with a single hue. Every puzzle you solve earns Color Energy to rebuild landmarks and watch the land bloom back to life.</p>
 </section>
 <section aria-labelledby="f-h"><h2 id="f-h" class="sr">Features</h2>
